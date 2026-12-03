@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><body style="margin:0;background:#000;overflow:hidden">
+<canvas id="c"></canvas>
+<script>
+const c = document.getElementById("c"), ctx = c.getContext("2d");
+c.width = innerWidth; c.height = innerHeight;
+let sparks = [];
+
+function boom(x, y) {
+  const hue = Math.random() * 360;
+  for (let i = 0; i < 120; i++) {
+    const a = Math.random() * Math.PI * 2, s = Math.random() * 6 + 1;
+    sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+                  life: 1, hue: hue + Math.random() * 40 });
+  }
+}
+addEventListener("click", e => boom(e.clientX, e.clientY));
+setInterval(() => boom(Math.random() * c.width, Math.random() * c.height * 0.6), 1200);
+
+function loop() {
+  ctx.fillStyle = "rgba(0,0,0,0.15)";
+  ctx.fillRect(0, 0, c.width, c.height);
+  sparks.forEach(s => {
+    s.x += s.vx; s.y += s.vy;
+    s.vy += 0.05;      // gravity
+    s.vx *= 0.99;      // air resistance
+    s.life -= 0.012;   // fade out
+    ctx.fillStyle = `hsla(${s.hue},100%,60%,${s.life})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, 2, 0, 7); ctx.fill();
+  });
+  sparks = sparks.filter(s => s.life > 0);
+  requestAnimationFrame(loop);
+}
+loop();
+</script></body></html>
